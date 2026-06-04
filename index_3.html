@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grabados Láser · Sabor Argentino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-elevated: #ffffff;
+    --bg-sunken: #f3ede2;
+    --border: #e8e2d6;
+    --border-strong: #d4cbb8;
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b6356;
+    --text-muted: #a39988;
+
+    --mate: #4a5d3a;
+    --mate-dark: #2d3d23;
+    --mate-light: #e8eee0;
+    --terracotta: #c97755;
+    --terracotta-light: #f5e6dd;
+    --gold: #d4a373;
+
+    --st-pedido_nuevo: #94918a;
+    --st-hay_que_disenar: #c44545;
+    --st-disenando: #d4a017;
+    --st-esperando_aprobacion: #c97755;
+    --st-listo_grabar: #4a6d8c;
+    --st-grabado: #4a5d3a;
+    --st-listo_envio: #2d3d23;
+
+    --prio-urgente: #c44545;
+    --prio-pronto: #d4a017;
+    --prio-en_tiempo: #94918a;
+    --prio-completo: #4a5d3a;
+
+    --shadow-sm: 0 1px 2px rgba(45, 30, 15, 0.04);
+    --shadow-md: 0 4px 12px rgba(45, 30, 15, 0.08);
+    --shadow-lg: 0 12px 32px rgba(45, 30, 15, 0.12);
+
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+  }
+
+  input, textarea, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  /* ========================================================
+     SETUP SCREEN
+     ======================================================== */
+  #setup-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(74, 93, 58, 0.06), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(201, 119, 85, 0.06), transparent 50%),
+      var(--bg);
+  }
+
+  .setup-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .setup-brand {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mate);
+    margin-bottom: 8px;
+  }
+
+  .setup-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .setup-title em {
+    font-style: italic;
+    color: var(--terracotta);
+  }
+
+  .setup-subtitle {
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+    font-size: 14px;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--mate);
+    box-shadow: 0 0 0 3px rgba(74, 93, 58, 0.12);
+  }
+
+  .field-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--mate);
+    color: white;
+    padding: 13px 16px;
+    border-radius: var(--radius);
+    font-weight: 500;
+    font-size: 14px;
+    transition: background 0.15s;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover { background: var(--mate-dark); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .setup-error {
+    background: #fce8e8;
+    border: 1px solid #f5c4c4;
+    color: #8b2c2c;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-top: 16px;
+    display: none;
+  }
+
+  .setup-error.visible { display: block; }
+
+  /* ========================================================
+     APP HEADER
+     ======================================================== */
+  #app { display: none; flex-direction: column; height: 100vh; }
+  #app.active { display: flex; }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .brand-mark {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .brand-mark em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--terracotta);
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .icon-btn:hover { background: var(--bg-sunken); color: var(--text-primary); }
+
+  /* ========================================================
+     TOOLBAR
+     ======================================================== */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 32px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .search {
+    flex: 1;
+    max-width: 360px;
+    position: relative;
+  }
+
+  .search input {
+    width: 100%;
+    padding: 9px 14px 9px 38px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    transition: border-color 0.15s;
+  }
+
+  .search input:focus {
+    outline: none;
+    border-color: var(--mate);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    font-size: 13px;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+  }
+
+  .filter-pill:hover { border-color: var(--mate); color: var(--text-primary); }
+  .filter-pill.active {
+    background: var(--mate);
+    border-color: var(--mate);
+    color: white;
+  }
+
+  .toolbar-spacer { flex: 1; }
+
+  .btn-new {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--text-primary);
+    color: white;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity 0.15s;
+  }
+
+  .btn-new:hover { opacity: 0.85; }
+
+  /* ========================================================
+     KANBAN BOARD
+     ======================================================== */
+  .board {
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 20px 32px 32px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .column {
+    flex-shrink: 0;
+    width: 320px;
+    max-height: 100%;
+    background: var(--bg-sunken);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .column-header {
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .column-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .column-title {
+    flex: 1;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .column-count {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--bg-elevated);
+    border-radius: 999px;
+    padding: 2px 9px;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  .column-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 100px;
+  }
+
+  .column-body::-webkit-scrollbar { width: 6px; }
+  .column-body::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 3px;
+  }
+
+  /* ========================================================
+     CARDS
+     ======================================================== */
+  .card {
+    background: var(--bg-elevated);
+    border-radius: var(--radius);
+    padding: 14px 14px 12px 18px;
+    cursor: grab;
+    position: relative;
+    border: 1px solid var(--border);
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--prio-en_tiempo);
+  }
+
+  .card[data-prioridad="urgente"]::before { background: var(--prio-urgente); }
+  .card[data-prioridad="pronto"]::before  { background: var(--prio-pronto); }
+  .card[data-prioridad="completo"]::before { background: var(--prio-completo); }
+
+  .card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .card:active { cursor: grabbing; }
+
+  .card.sortable-ghost {
+    opacity: 0.4;
+    background: var(--mate-light);
+  }
+
+  .card.sortable-chosen {
+    box-shadow: var(--shadow-lg);
+    transform: scale(1.02);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .card-product {
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--text-primary);
+    flex: 1;
+  }
+
+  .card-orden {
+    font-family: var(--font-display);
+    font-size: 11px;
+    color: var(--text-muted);
+    font-feature-settings: "tnum";
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .card-client {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-client::before {
+    content: '○';
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+
+  .card-grabado {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-sunken);
+    padding: 7px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    line-height: 1.4;
+    font-feature-settings: "ss01";
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-days {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .card-days.urgente { color: var(--prio-urgente); }
+  .card-days.pronto  { color: var(--prio-pronto); }
+
+  .card-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--mate);
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+
+  .card-wa:hover { background: var(--mate-light); }
+
+  .empty-column {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    padding: 20px 12px;
+    font-style: italic;
+    font-family: var(--font-display);
+  }
+
+  /* ========================================================
+     MODAL
+     ======================================================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 26, 26, 0.35);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.active { display: flex; }
+
+  .modal {
+    background: var(--bg-elevated);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+  }
+
+  .modal-header {
+    padding: 24px 28px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    flex: 1;
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .modal-close:hover { background: var(--bg-sunken); color: var(--text-primary); }
+
+  .modal-body { padding: 20px 28px 24px; }
+
+  .modal-section {
+    margin-bottom: 24px;
+  }
+
+  .modal-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .field-compact label {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+  }
+
+  .field-compact input,
+  .field-compact select,
+  .field-compact textarea {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--bg);
+    font-size: 13.5px;
+  }
+
+  .field-compact input:focus,
+  .field-compact select:focus,
+  .field-compact textarea:focus {
+    outline: none;
+    border-color: var(--mate);
+    box-shadow: 0 0 0 3px rgba(74, 93, 58, 0.1);
+  }
+
+  .field-compact textarea {
+    resize: vertical;
+    min-height: 70px;
+    font-family: inherit;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-sunken);
+    border-radius: 8px;
+  }
+
+  .checkbox-row input { width: 18px; height: 18px; accent-color: var(--mate); }
+
+  .modal-footer {
+    padding: 16px 28px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .btn-danger {
+    color: var(--prio-urgente);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .btn-danger:hover { background: #fce8e8; }
+
+  .btn-save {
+    background: var(--mate);
+    color: white;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .btn-save:hover { background: var(--mate-dark); }
+
+  .btn-ghost {
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+
+  .btn-ghost:hover { background: var(--bg-sunken); color: var(--text-primary); }
+
+  /* ========================================================
+     EMPTY / LOADING STATES
+     ======================================================== */
+  .full-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    padding: 40px;
+  }
+
+  .full-state-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    margin-bottom: 6px;
+    color: var(--text-secondary);
+  }
+
+  .full-state-sub { font-size: 13px; }
+
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--border);
+    border-top-color: var(--mate);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ========================================================
+     TOAST
+     ======================================================== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text-primary);
+    color: white;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 200;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ========================================================
+     RESPONSIVE
+     ======================================================== */
+  @media (max-width: 700px) {
+    .header { padding: 14px 16px; }
+    .toolbar { padding: 12px 16px; flex-wrap: wrap; }
+    .board { padding: 16px; }
+    .brand-sub { display: none; }
+    .filter-pill { font-size: 12px; padding: 6px 10px; }
+    .modal { max-height: 95vh; }
+    .modal-body { padding: 16px; }
+    .modal-header { padding: 20px 20px 0; }
+    .modal-footer { padding: 14px 20px; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================================
+     SETUP SCREEN
+     ======================================================== -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-brand">Sabor Argentino</div>
+    <h1 class="setup-title">Grabados <em>Láser</em></h1>
+    <p class="setup-subtitle">Conectá tu base de datos de Supabase para empezar. Solo tenés que hacer esto una vez por dispositivo.</p>
+
+    <div class="field">
+      <label for="url-input">Supabase URL</label>
+      <input id="url-input" type="text" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off" spellcheck="false">
+      <div class="field-hint">Project Settings → Data API → Project URL</div>
+    </div>
+
+    <div class="field">
+      <label for="key-input">Anon (public) Key</label>
+      <input id="key-input" type="text" placeholder="eyJhbGciOi..." autocomplete="off" spellcheck="false">
+      <div class="field-hint">Project Settings → API Keys → anon / public</div>
+    </div>
+
+    <button id="connect-btn" class="btn-primary">Conectar</button>
+
+    <div id="setup-error" class="setup-error"></div>
+  </div>
+</div>
+
+<!-- ========================================================
+     APP
+     ======================================================== -->
+<div id="app">
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">Grabados <em>Láser</em></div>
+      <div class="brand-sub">Sabor Argentino · Operaciones</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="refresh-btn" title="Recargar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <button class="icon-btn" id="logout-btn" title="Desconectar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="search-input" type="text" placeholder="Buscar por cliente, producto, grabado...">
+    </div>
+
+    <button class="filter-pill" data-filter="todos">Todos</button>
+    <button class="filter-pill" data-filter="urgentes">🔥 Urgentes</button>
+    <button class="filter-pill" data-filter="activos">Activos</button>
+
+    <div class="toolbar-spacer"></div>
+
+    <button class="btn-new" id="new-card-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nuevo grabado
+    </button>
+  </div>
+
+  <div class="board" id="board">
+    <div class="full-state" id="loading-state">
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========================================================
+     MODAL DE EDICIÓN
+     ======================================================== -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="modal-title">Detalle del grabado</h2>
+      </div>
+      <button class="modal-close" id="modal-close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="modal-section">
+        <div class="modal-section-title">Pedido</div>
+        <div class="grid-2">
+          <div class="field-compact">
+            <label>Producto *</label>
+            <input id="m-producto" type="text">
+          </div>
+          <div class="field-compact">
+            <label>Orden TN</label>
+            <input id="m-orden_tn" type="number">
+          </div>
+          <div class="field-compact">
+            <label>Estado</label>
+            <select id="m-estado">
+              <option value="pedido_nuevo">📥 Pedido nuevo</option>
+              <option value="hay_que_disenar">🎨 Hay que diseñar</option>
+              <option value="disenando">✏️ Diseñando</option>
+              <option value="esperando_aprobacion">👀 Esperando aprobación</option>
+              <option value="listo_grabar">🔥 Listo para grabar</option>
+              <option value="grabado">✅ Grabado</option>
+              <option value="listo_envio">📦 Listo para envío</option>
+            </select>
+          </div>
+          <div class="field-compact">
+            <label>Fecha pedido</label>
+            <input id="m-fecha_pedido" type="datetime-local">
+          </div>
+          <div class="field-compact">
+            <label>Asignado a</label>
+            <input id="m-asignado_a" type="text" placeholder="Nombre del responsable">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Cliente</div>
+        <div class="grid-2">
+          <div class="field-compact">
+            <label>Nombre</label>
+            <input id="m-cliente_nombre" type="text">
+          </div>
+          <div class="field-compact">
+            <label>Teléfono</label>
+            <input id="m-cliente_telefono" type="text" placeholder="5491145678901">
+          </div>
+          <div class="field-compact" style="grid-column: 1 / -1;">
+            <label>Email</label>
+            <input id="m-cliente_email" type="email">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Detalles del grabado</div>
+        <div class="grid-2">
+          <div class="field-compact">
+            <label>↑ Arriba</label>
+            <input id="m-grabado_arriba" type="text">
+          </div>
+          <div class="field-compact">
+            <label>↓ Abajo</label>
+            <input id="m-grabado_abajo" type="text">
+          </div>
+          <div class="field-compact">
+            <label>→ Derecha</label>
+            <input id="m-grabado_derecha" type="text">
+          </div>
+          <div class="field-compact">
+            <label>← Izquierda</label>
+            <input id="m-grabado_izquierda" type="text">
+          </div>
+          <div class="field-compact">
+            <label>Tipografía</label>
+            <select id="m-tipografia">
+              <option value="">—</option>
+              <option>Clásica elegante</option>
+              <option>Manuscrita</option>
+              <option>Bold moderna</option>
+              <option>Serif</option>
+              <option>Otra</option>
+            </select>
+          </div>
+          <div class="field-compact">
+            <label>Estilo de línea</label>
+            <select id="m-estilo_linea">
+              <option value="">—</option>
+              <option>Simple</option>
+              <option>Doble</option>
+              <option>Sin línea</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Proceso</div>
+        <div class="field-compact" style="margin-bottom:12px;">
+          <label>Link diseño (Drive/Figma)</label>
+          <input id="m-link_diseno" type="url" placeholder="https://...">
+        </div>
+        <div class="checkbox-row" style="margin-bottom:12px;">
+          <input id="m-pre_diseno_enviado" type="checkbox">
+          <label for="m-pre_diseno_enviado" style="margin:0; font-size:13.5px; cursor:pointer;">Pre-diseño enviado al cliente</label>
+        </div>
+        <div class="field-compact">
+          <label>Notas internas</label>
+          <textarea id="m-notas_internas" placeholder="Notas del equipo, instrucciones especiales, etc."></textarea>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-danger" id="delete-btn">Eliminar</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost" id="cancel-btn">Cancelar</button>
+        <button class="btn-save" id="save-btn">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG & CONSTANTS
+   ============================================================ */
+const STORAGE_KEY = 'sa_grabados_config_v1';
+
+const COLUMNS = [
+  { id: 'pedido_nuevo',          label: 'Pedido nuevo',          color: 'var(--st-pedido_nuevo)' },
+  { id: 'hay_que_disenar',       label: 'Hay que diseñar',       color: 'var(--st-hay_que_disenar)' },
+  { id: 'disenando',             label: 'Diseñando',             color: 'var(--st-disenando)' },
+  { id: 'esperando_aprobacion',  label: 'Esperando aprobación',  color: 'var(--st-esperando_aprobacion)' },
+  { id: 'listo_grabar',          label: 'Listo para grabar',     color: 'var(--st-listo_grabar)' },
+  { id: 'grabado',               label: 'Grabado',               color: 'var(--st-grabado)' },
+  { id: 'listo_envio',           label: 'Listo para envío',      color: 'var(--st-listo_envio)' }
+];
+
+let sbClient = null;
+let cards = [];
+let currentFilter = 'activos';
+let currentSearch = '';
+let editingId = null;
+let realtimeChannel = null;
+
+/* ============================================================
+   SETUP / AUTH
+   ============================================================ */
+function loadConfig() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); }
+  catch { return null; }
+}
+
+function saveConfig(url, key) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ url, key }));
+}
+
+function clearConfig() {
+  localStorage.removeItem(STORAGE_KEY);
+}
+
+function showError(msg) {
+  const el = document.getElementById('setup-error');
+  el.textContent = msg;
+  el.classList.add('visible');
+}
+
+function hideError() {
+  document.getElementById('setup-error').classList.remove('visible');
+}
+
+async function tryConnect(url, key) {
+  hideError();
+  const btn = document.getElementById('connect-btn');
+  btn.disabled = true;
+  btn.textContent = 'Conectando...';
+
+  try {
+    const client = window.supabase.createClient(url, key);
+    const { error } = await client.from('grabados_laser_view').select('id').limit(1);
+    if (error) throw error;
+
+    saveConfig(url, key);
+    sbClient = client;
+    startApp();
+  } catch (err) {
+    showError('No se pudo conectar: ' + (err.message || err));
+    btn.disabled = false;
+    btn.textContent = 'Conectar';
+  }
+}
+
+function startApp() {
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+  setActiveFilter('activos');
+  loadCards();
+  subscribeRealtime();
+}
+
+/* ============================================================
+   DATA
+   ============================================================ */
+async function loadCards() {
+  showLoading();
+  const { data, error } = await sbClient
+    .from('grabados_laser_view')
+    .select('*')
+    .order('fecha_pedido', { ascending: false });
+
+  if (error) {
+    toast('Error al cargar: ' + error.message);
+    return;
+  }
+  cards = data || [];
+  renderBoard();
+}
+
+function subscribeRealtime() {
+  if (realtimeChannel) sbClient.removeChannel(realtimeChannel);
+  realtimeChannel = sbClient
+    .channel('grabados-laser-realtime')
+    .on('postgres_changes',
+      { event: '*', schema: 'public', table: 'grabados_laser' },
+      () => loadCards())
+    .subscribe();
+}
+
+async function updateCard(id, patch) {
+  const { error } = await sbClient.from('grabados_laser').update(patch).eq('id', id);
+  if (error) {
+    toast('Error al guardar: ' + error.message);
+    return false;
+  }
+  return true;
+}
+
+async function createCard(payload) {
+  const { error } = await sbClient.from('grabados_laser').insert(payload);
+  if (error) {
+    toast('Error al crear: ' + error.message);
+    return false;
+  }
+  return true;
+}
+
+async function deleteCard(id) {
+  const { error } = await sbClient.from('grabados_laser').delete().eq('id', id);
+  if (error) {
+    toast('Error al eliminar: ' + error.message);
+    return false;
+  }
+  return true;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function showLoading() {
+  const board = document.getElementById('board');
+  board.innerHTML = '<div class="full-state"><div class="spinner"></div></div>';
+}
+
+function filterCards() {
+  return cards.filter(c => {
+    if (currentFilter === 'urgentes' && c.prioridad !== 'urgente') return false;
+    if (currentFilter === 'activos' && (c.estado === 'grabado' || c.estado === 'listo_envio')) return false;
+    if (currentSearch) {
+      const q = currentSearch.toLowerCase();
+      const hay = [
+        c.producto, c.cliente_nombre, c.cliente_telefono, c.cliente_email,
+        c.grabado_arriba, c.grabado_abajo, c.grabado_derecha, c.grabado_izquierda,
+        c.tipografia, c.asignado_a, c.notas_internas,
+        c.orden_tn ? c.orden_tn.toString() : ''
+      ].filter(Boolean).join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  const filtered = filterCards();
+
+  if (cards.length === 0) {
+    board.innerHTML = `
+      <div class="full-state">
+        <div class="full-state-title">Sin grabados todavía</div>
+        <div class="full-state-sub">Cuando ingrese una venta desde Make, aparecerá acá. O creá uno a mano con "Nuevo grabado".</div>
+      </div>`;
+    return;
+  }
+
+  board.innerHTML = '';
+  for (const col of COLUMNS) {
+    const colCards = filtered.filter(c => c.estado === col.id);
+    const colEl = document.createElement('div');
+    colEl.className = 'column';
+    colEl.innerHTML = `
+      <div class="column-header">
+        <span class="column-dot" style="background:${col.color}"></span>
+        <span class="column-title">${col.label}</span>
+        <span class="column-count">${colCards.length}</span>
+      </div>
+      <div class="column-body" data-estado="${col.id}"></div>
+    `;
+    const body = colEl.querySelector('.column-body');
+    if (colCards.length === 0) {
+      body.innerHTML = '<div class="empty-column">vacío</div>';
+    } else {
+      for (const c of colCards) body.appendChild(renderCard(c));
+    }
+    board.appendChild(colEl);
+
+    Sortable.create(body, {
+      group: 'grabados',
+      animation: 180,
+      ghostClass: 'sortable-ghost',
+      chosenClass: 'sortable-chosen',
+      onAdd: async (evt) => {
+        const cardId = evt.item.dataset.id;
+        const newEstado = evt.to.dataset.estado;
+        const card = cards.find(c => c.id === cardId);
+        if (card) card.estado = newEstado;
+        await updateCard(cardId, { estado: newEstado });
+        toast('Movido a ' + COLUMNS.find(c => c.id === newEstado).label);
+      }
+    });
+  }
+}
+
+function renderCard(c) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.dataset.id = c.id;
+  el.dataset.prioridad = c.prioridad;
+
+  const ordenStr = c.orden_tn ? `#${c.orden_tn}` : '';
+  const daysClass = (c.prioridad === 'urgente' || c.prioridad === 'pronto') ? c.prioridad : '';
+  const daysTxt = c.estado === 'grabado' || c.estado === 'listo_envio'
+    ? '✓ completo'
+    : `${c.dias_esperando} día${c.dias_esperando === 1 ? '' : 's'}`;
+
+  const grabadoBlock = c.tipografia
+    ? `<div class="card-grabado">${escapeHtml(c.resumen_grabado)}</div>`
+    : '';
+
+  const waBtn = c.whatsapp_link
+    ? `<a class="card-wa" href="${c.whatsapp_link}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+         <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.6-1.6-.9-2.2-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5 4.4.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.7.4 3.4 1.3 4.9L2 22l5.2-1.4c1.5.8 3.1 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3c-.9-1.4-1.4-3-1.4-4.6 0-4.6 3.8-8.3 8.5-8.3s8.5 3.7 8.5 8.3-3.8 8.5-8.5 8.5z"/></svg>
+         WhatsApp
+       </a>`
+    : '';
+
+  el.innerHTML = `
+    <div class="card-top">
+      <div class="card-product">${escapeHtml(c.producto || 'Sin producto')}</div>
+      <div class="card-orden">${ordenStr}</div>
+    </div>
+    ${c.cliente_nombre ? `<div class="card-client">${escapeHtml(c.cliente_nombre)}</div>` : ''}
+    ${grabadoBlock}
+    <div class="card-meta">
+      <span class="card-days ${daysClass}">${daysTxt}</span>
+      ${waBtn}
+    </div>
+  `;
+
+  el.addEventListener('click', () => openModal(c.id));
+  return el;
+}
+
+function escapeHtml(s) {
+  if (s === null || s === undefined) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function openModal(id) {
+  editingId = id;
+  const card = id ? cards.find(c => c.id === id) : null;
+
+  document.getElementById('modal-title').textContent =
+    id ? (card?.producto || 'Detalle del grabado') : 'Nuevo grabado';
+
+  setVal('m-producto', card?.producto);
+  setVal('m-orden_tn', card?.orden_tn);
+  setVal('m-estado', card?.estado || 'pedido_nuevo');
+  setVal('m-fecha_pedido', card?.fecha_pedido ? toLocalDatetime(card.fecha_pedido) : toLocalDatetime(new Date().toISOString()));
+  setVal('m-asignado_a', card?.asignado_a);
+  setVal('m-cliente_nombre', card?.cliente_nombre);
+  setVal('m-cliente_telefono', card?.cliente_telefono);
+  setVal('m-cliente_email', card?.cliente_email);
+  setVal('m-grabado_arriba', card?.grabado_arriba);
+  setVal('m-grabado_abajo', card?.grabado_abajo);
+  setVal('m-grabado_derecha', card?.grabado_derecha);
+  setVal('m-grabado_izquierda', card?.grabado_izquierda);
+  setVal('m-tipografia', card?.tipografia || '');
+  setVal('m-estilo_linea', card?.estilo_linea || '');
+  setVal('m-link_diseno', card?.link_diseno);
+  setVal('m-notas_internas', card?.notas_internas);
+  document.getElementById('m-pre_diseno_enviado').checked = !!card?.pre_diseno_enviado;
+
+  document.getElementById('delete-btn').style.display = id ? 'inline-block' : 'none';
+  document.getElementById('modal-backdrop').classList.add('active');
+}
+
+function setVal(id, val) {
+  document.getElementById(id).value = (val === null || val === undefined) ? '' : val;
+}
+
+function toLocalDatetime(iso) {
+  const d = new Date(iso);
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off * 60000);
+  return local.toISOString().slice(0, 16);
+}
+
+function fromLocalDatetime(val) {
+  if (!val) return null;
+  return new Date(val).toISOString();
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('active');
+  editingId = null;
+}
+
+function collectModalData() {
+  const get = id => {
+    const v = document.getElementById(id).value.trim();
+    return v === '' ? null : v;
+  };
+  return {
+    producto: get('m-producto'),
+    orden_tn: get('m-orden_tn') ? parseInt(get('m-orden_tn'), 10) : null,
+    estado: get('m-estado'),
+    fecha_pedido: fromLocalDatetime(document.getElementById('m-fecha_pedido').value),
+    asignado_a: get('m-asignado_a'),
+    cliente_nombre: get('m-cliente_nombre'),
+    cliente_telefono: get('m-cliente_telefono'),
+    cliente_email: get('m-cliente_email'),
+    grabado_arriba: get('m-grabado_arriba'),
+    grabado_abajo: get('m-grabado_abajo'),
+    grabado_derecha: get('m-grabado_derecha'),
+    grabado_izquierda: get('m-grabado_izquierda'),
+    tipografia: get('m-tipografia'),
+    estilo_linea: get('m-estilo_linea'),
+    link_diseno: get('m-link_diseno'),
+    notas_internas: get('m-notas_internas'),
+    pre_diseno_enviado: document.getElementById('m-pre_diseno_enviado').checked
+  };
+}
+
+async function saveModal() {
+  const data = collectModalData();
+  if (!data.producto) { toast('El producto es obligatorio'); return; }
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  let ok;
+  if (editingId) ok = await updateCard(editingId, data);
+  else ok = await createCard(data);
+  btn.disabled = false; btn.textContent = 'Guardar';
+  if (ok) { toast(editingId ? 'Guardado' : 'Creado'); closeModal(); loadCards(); }
+}
+
+async function deleteFromModal() {
+  if (!editingId) return;
+  if (!confirm('¿Eliminar este grabado? No se puede deshacer.')) return;
+  const ok = await deleteCard(editingId);
+  if (ok) { toast('Eliminado'); closeModal(); loadCards(); }
+}
+
+/* ============================================================
+   FILTERS / TOAST
+   ============================================================ */
+function setActiveFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.filter === f);
+  });
+  if (cards.length) renderBoard();
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), 2400);
+}
+
+/* ============================================================
+   EVENT BINDINGS
+   ============================================================ */
+document.getElementById('connect-btn').addEventListener('click', () => {
+  const url = document.getElementById('url-input').value.trim();
+  const key = document.getElementById('key-input').value.trim();
+  if (!url || !key) { showError('Completá ambos campos'); return; }
+  tryConnect(url, key);
+});
+
+document.getElementById('logout-btn').addEventListener('click', () => {
+  if (!confirm('¿Desconectar? Vas a tener que volver a pegar la URL y la key.')) return;
+  clearConfig();
+  location.reload();
+});
+
+document.getElementById('refresh-btn').addEventListener('click', loadCards);
+
+document.getElementById('new-card-btn').addEventListener('click', () => openModal(null));
+
+document.querySelectorAll('.filter-pill').forEach(btn => {
+  btn.addEventListener('click', () => setActiveFilter(btn.dataset.filter));
+});
+
+document.getElementById('search-input').addEventListener('input', e => {
+  currentSearch = e.target.value;
+  if (cards.length) renderBoard();
+});
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('cancel-btn').addEventListener('click', closeModal);
+document.getElementById('save-btn').addEventListener('click', saveModal);
+document.getElementById('delete-btn').addEventListener('click', deleteFromModal);
+
+document.getElementById('modal-backdrop').addEventListener('click', e => {
+  if (e.target.id === 'modal-backdrop') closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(function boot() {
+  const cfg = loadConfig();
+  if (cfg && cfg.url && cfg.key) {
+    sbClient = window.supabase.createClient(cfg.url, cfg.key);
+    startApp();
+  }
+})();
+</script>
+</body>
+</html>
